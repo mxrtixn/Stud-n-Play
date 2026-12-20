@@ -1,0 +1,23 @@
+# 4.2 stability and performance update
+
+## What changed
+- Network AI calls have a shared 11-second deadline per operation, at most three concurrent network workers and exponential cooldown following provider failures (longer cooldown for HTTP 429). Auto mode tries local Ollama if time remains, then guided mode. Failure of evaluation skips the second AI request; local matching is bounded to 2.5 seconds. Malformed model outputs are rejected. Network work is isolated from the request's asyncio executor; a timed-out underlying call keeps its worker slot until it actually finishes.
+- Separate single-worker capacity for MiniLM, Whisper and Kokoro prevents concurrent model initialization and limits memory pressure. Voice transcription has a 35-second processing deadline, maximum 45 seconds of decoded audio; recording automatically stops after 40 seconds. TTS has a 15-second processing deadline and a browser speech fallback. Model downloads on first use can exceed these limits: pre-download using the established setup instructions, or retry after the worker completes. Whisper is transcription, not pronunciation grading.
+- Browser requests are aborted after 18 seconds for ordinary API calls, 42 seconds for a room message and 55 seconds for audio transcription. Server audio fetch has a 19-second deadline. On a failed answer request the browser fetches the authoritative saved session. A stale turn submission is rejected, and an answer in progress is protected by a session lock. Existing recent activity can reopen saved sessions after a refresh.
+- SQLite writes are serialized where needed, with indexes and shorter lock waits. Busy database requests return retryable errors. Ranked XP remains transactional and awarded once. Login lockouts expire normally and resetting the admin password clears its lockout. Startup creates a private SQLite backup (last three retained) and prevents duplicate instances from the same project folder.
+- HTTP worker capacity is bounded (32 concurrent connections), incoming body size and socket waits are limited, TLS handshakes are handled by workers instead of blocking accept, and static assets are cached in memory. Existing LAN host/origin restrictions remain in force. The optional AI installer checks the supported Python version, and does not replace an existing environment.
+
+## Verification performed
+- All 14 original FastAPI regression tests passed after the core changes.
+- Three separate portable runtime integration tests passed: four concurrent LAN students completed the airport scenario and received exactly one ranked XP event each; stale retries were rejected and students were denied admin config access. A deliberately stalled AI call with a shortened test deadline recovered using guided validation, and health remained responsive. A worker timing out retained its capacity slot until completion.
+- Uploaded SQLite database tested on a temporary copy: quick_check succeeded before and after initialization, and counts of users, sessions and XP events were unchanged.
+- Standard-library launcher (`python -S`) started successfully; `/api/health` returned 4.2.0; a duplicate launch from the same directory was rejected.
+- Node syntax checks passed for both served JavaScript modules. Direct Chromium navigation was blocked by environment policy; no claim of a complete browser end-to-end test. Live Gemini, Ollama, model inference, Windows execution and physical-device TLS/audio tests were not performed. The exact original failure on the friend's device was not reproduced.
+
+## Design references
+- Python asyncio runners: https://docs.python.org/3/library/asyncio-runner.html — default executor shutdown can wait for underlying work, motivating isolated bounded workers.
+- SQLite isolation and locking: https://www.sqlite.org/isolation.html and https://www.sqlite.org/rescode.html — immediate transactions for read-then-write paths.
+- Google Gemini API troubleshooting: https://ai.google.dev/gemini-api/docs/troubleshooting — quota/availability errors; bounded cooldown/fallback rather than repeatedly consuming requests.
+
+## Remaining limits
+A private LAN prototype, not an internet-ready service. HTTP login traffic is unencrypted; use trusted HTTPS for remote microphone access and private networks only. AI/CPU outages may cause guided fallback or retry messages. Native worker calls cannot be forcibly stopped safely; a permanently stuck native worker may require restarting the host process. Actual throughput depends on the host computer and API quota. Competitive assessment and school membership are not independently verified. Backups contain private data and must not be shared. No source archive includes .env, live database, credentials, certs, or Python virtual environments.

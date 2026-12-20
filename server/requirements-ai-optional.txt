@@ -1,0 +1,6 @@
+# Optional Hugging Face speech and semantic grading. May download large model files.
+faster-whisper>=1.1
+sentence-transformers>=3.4
+numpy>=1.26
+soundfile>=0.12
+kokoro>=0.9.4

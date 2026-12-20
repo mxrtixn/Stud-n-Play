@@ -1,0 +1,80 @@
+STUD'N PLAY - LAN ACCESS PATCH (Windows)
+======================================
+This is a patch, not a fresh installation. Extract into the EXISTING
+Stud_n_Play_project folder and replace the files with matching paths.
+Keep your .env, .venv, data, and downloaded AI models exactly as they are.
+Stop the old running server before replacing files.
+
+1. BASIC LAN (Wi-Fi / wired local network)
+Double-click START_WINDOWS.bat. It now starts in LAN mode and displays:
+  READY ON THIS PC: http://127.0.0.1:3000
+  OTHER DEVICES ON THE SAME TRUSTED NETWORK:
+    http://192.168.x.x:3000   (example only; use your printed address)
+On another device connected to the same private network, open the printed
+LAN address in its web browser. Do NOT use localhost on the other device.
+All accounts, rankings, rooms and AI models use the original host PC.
+Keep the host PC and its launcher window running. No installation on clients.
+Use the actual printed port (3000-3019 by default).
+
+2. IF ANOTHER DEVICE CANNOT CONNECT
+- On a trusted network, check that Windows network profile is Private.
+- Allow Python when Windows Firewall prompts for Private network access only.
+- If no prompt appears, right-click ALLOW_LAN_WINDOWS.bat and Run as
+  administrator. Enter the actual printed port. It allows TCP inbound on
+  that port for Private networks and LocalSubnet only.
+- Run ipconfig on the host. Use the IPv4 Address under its Wi-Fi or Ethernet
+  adapter (not the address for a disconnected adapter or VPN).
+- If the address was not printed, start with PowerShell:
+    .\START_WINDOWS.bat --lan-ip 192.168.x.x
+  Replace the example with the real host IP.
+- Confirm the client and host are on the same network. Some guest/campus
+  Wi-Fi isolates devices; try a trusted home network or private hotspot.
+- Do not disable the firewall, forward router ports, or expose this server
+  to the Internet. IPv4 private addresses only. VPNs can add extra addresses.
+- To remove the optional rule, in elevated PowerShell run (adjust port):
+    Remove-NetFirewallRule -Name 'StudNPlay-LAN-3000'
+- To go back to host-only mode, run:
+    .\START_WINDOWS.bat --local
+  Or double-click START_LOCAL_WINDOWS.bat.
+
+3. IMPORTANT: HTTP AND VOICE CHALLENGE
+HTTP LAN is unencrypted. Use only trusted networks and disposable demo
+accounts; do not use real passwords or sensitive speech on HTTP LAN.
+Keep your admin login on the host PC (or trusted HTTPS).
+Text rooms and rankings do not need HTTPS. Modern browsers generally block
+microphone access on http://192.168.x.x even though localhost works.
+The app now gives a specific message when this happens.
+
+4. OPTIONAL HTTPS FOR OTHER DEVICES (no changes to AI models)
+The launcher can serve HTTPS directly with a certificate/key you provide.
+A certificate must contain the actual host LAN IPv4 address in its SAN and
+be trusted on each client, not just clicked through a warning page.
+One option for a controlled test network is mkcert:
+  https://github.com/FiloSottile/mkcert
+Install mkcert on the host from its official instructions, then in PowerShell
+inside the project (replace 192.168.x.x with your actual Wi-Fi/Ethernet IP):
+    New-Item -ItemType Directory -Force certs
+    mkcert -install
+    mkcert -cert-file certs/lan.pem -key-file certs/lan-key.pem localhost 127.0.0.1 192.168.x.x
+    mkcert -CAROOT
+Copy ONLY the public rootCA.pem from the displayed CA directory to each
+trusted test client, install it into that device's trusted root store using
+its OS-specific procedure, and ensure its browser trusts it. Never copy
+rootCA-key.pem or lan-key.pem to clients. Trusting a CA is a significant
+security change: only trust your own CA, and remove the test CA afterward.
+Managed devices may prohibit installing a CA. On iOS, manually installed
+roots may need full trust enabled in certificate trust settings.
+Stop the HTTP launcher, then double-click START_HTTPS_WINDOWS.bat
+(or run .\START_WINDOWS.bat --https). Open the exact HTTPS address it prints.
+Allow microphone access when the browser asks. Certificates must be renewed
+if your host IP changes. HTTPS mode issues Secure session cookies, so sign
+in again after changing scheme/address. An invalid or absent certificate
+stops HTTPS startup rather than silently downgrading.
+
+5. SECURITY AND SCOPE
+The patch preserves the original admin authorization and keeps credentials,
+.env, SQLite files, certificates and model configuration on the host.
+The server validates Host and Origin against its own URLs, refuses non-private
+remote IPs, and serves only whitelisted frontend files. The optional firewall
+rule limits connections to the local subnet. This is still a prototype, not
+an audited production web server. Each client uses its own login session.
