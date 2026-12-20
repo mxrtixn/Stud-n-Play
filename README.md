@@ -10,6 +10,7 @@ The launcher also allows connections on a trusted private network. For this lapt
 ## 3. Set up local AI
 Stop the app. Double-click INSTALL_OPTIONAL_AI_WINDOWS.bat and wait for "Installation finished". This downloads the Whisper, MiniLM and Kokoro libraries and model files; it needs internet and free disk space.
 Install Ollama from https://ollama.com/download. Open Command Prompt and enter `ollama pull qwen3:1.7b` (without the backticks). Wait for the download to finish and keep Ollama running.
+
 In the app folder, right-click .env, choose Open with, then Notepad. Change HF_WHISPER=0, HF_SEMANTIC=0 and HF_KOKORO=0 to 1. Keep AI_PROVIDER=auto and cloud API keys empty. Save and close Notepad.
 Start the app again. Models may take time to warm up. If Ollama is unavailable, the built-in offline conversation engine is used instead. The optional models require the installation above to succeed.
 Back up the data folder to keep your work. Do not upload data or .env to GitHub. Further technical notes follow; see docs/MODELS.md for model details.
