@@ -1,19 +1,50 @@
 # Stud'n Play — Windows start guide
-This is the full Stud'n Play 5.1 app. The app and database run on this laptop. Internet is needed for the one-time setup below.
-## 1. Get the app ready
-On GitHub, click Code, then Download ZIP. In Downloads, right-click the ZIP, choose Extract All, and open the extracted folder.
-Open https://www.python.org/downloads/release/python-3119/ and download Windows installer (64-bit). Run it and tick "Add python.exe to PATH", then Install Now. Reopen File Explorer.
-## 2. Start once
-Double-click START_WINDOWS.bat in the extracted folder. Keep the black window open; the browser should open automatically. If not, use the READY address shown in that window.
-The first start creates a fresh database and .env settings file. Register a student account, or see data/DEMO_LOGINS.txt for generated demo logins. To stop, click the black window and press Ctrl+C.
-The launcher also allows connections on a trusted private network. For this laptop only, open Command Prompt in the app folder and run: START_WINDOWS.bat --local
-## 3. Set up local AI
-Stop the app. Double-click INSTALL_OPTIONAL_AI_WINDOWS.bat and wait for "Installation finished". This downloads the Whisper, MiniLM and Kokoro libraries and model files; it needs internet and free disk space.
-Install Ollama from https://ollama.com/download. Open Command Prompt and enter `ollama pull qwen3:1.7b` (without the backticks). Wait for the download to finish and keep Ollama running.
 
-In the app folder, right-click .env, choose Open with, then Notepad. Change HF_WHISPER=0, HF_SEMANTIC=0 and HF_KOKORO=0 to 1. Keep AI_PROVIDER=auto and cloud API keys empty. Save and close Notepad.
-Start the app again. Models may take time to warm up. If Ollama is unavailable, the built-in offline conversation engine is used instead. The optional models require the installation above to succeed.
-Back up the data folder to keep your work. Do not upload data or .env to GitHub. Further technical notes follow; see docs/MODELS.md for model details.
+This is the full Stud'n Play 5.1 app. The app and its new database run on this laptop. Internet is needed for the one-time downloads.
+
+## 1. Download and prepare
+
+**Download the app.** On GitHub, click **Code**, then **Download ZIP**. In Downloads, right-click the ZIP, choose **Extract All**, and open the extracted folder.
+
+**Install Python.** Open https://www.python.org/downloads/release/python-3119/ and download the Windows installer (64-bit). Run it, tick **Add python.exe to PATH**, and click **Install Now**. Then reopen File Explorer.
+
+## 2. Start the app
+
+In the extracted folder, double-click `START_WINDOWS.bat`. Keep the black window open while the app runs. The first start installs dependencies and creates a fresh database and `.env` settings file. The browser opens automatically; if not, use the READY address in the black window.
+
+Register a student account, or open `data/DEMO_LOGINS.txt` for the generated demo logins. To stop the app, click the black window and press Ctrl+C.
+
+The normal launcher also allows access on a trusted private network. For this laptop only, open Command Prompt in the app folder and run `START_WINDOWS.bat --local`.
+
+## 3. Install local AI (one time)
+
+Stop the app first. These downloads need internet and free disk space. Whisper, MiniLM and Kokoro default weights need about 1 GB, plus space for their libraries and the Ollama model.
+
+**Speech and semantic models.** Double-click `INSTALL_OPTIONAL_AI_WINDOWS.bat` in the app folder. Wait for "Installation finished". This installs the libraries and downloads Whisper, MiniLM and Kokoro.
+
+Or run the installer as a command: in the extracted folder, click the File Explorer address bar, type `cmd`, and press Enter. In the black window, paste this and press Enter:
+
+```cmd
+INSTALL_OPTIONAL_AI_WINDOWS.bat
+```
+
+**Conversation model.** Install Ollama from https://ollama.com/download and keep it running. Open Command Prompt, paste the command below, and press Enter. Wait for the download to finish:
+
+```cmd
+ollama pull qwen3:1.7b
+```
+
+**Enable the models.** In the app folder, right-click `.env`, choose Open with, then Notepad. Find the three lines below and change each `0` to `1`; leave the other lines as they are:
+
+```env
+HF_WHISPER=1
+HF_SEMANTIC=1
+HF_KOKORO=1
+```
+
+Save and close Notepad. Keep `AI_PROVIDER=auto` and cloud API keys empty. Start the app again as in step 2. Models may take time to warm up; if Ollama is unavailable, the built-in offline conversation engine is used instead.
+
+Back up the `data` folder to keep your work. Do not upload `data` or `.env` to GitHub. Further technical details: `docs/MODELS.md`.
 
 ---
 # Stud’n Play 5.1 — Advanced Intelligence Edition
