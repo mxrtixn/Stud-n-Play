@@ -1,6 +1,6 @@
-# Stud'n Play — Windows start guide
+# Stud'n Play - Windows start guide
 
-This is the full Stud'n Play 5.1 app. The app and its new database run on this laptop. Internet is needed for the one-time downloads.
+This is the full Stud'n Play app. The app and its new database run on this laptop. Internet is needed for the one-time downloads.
 
 ## 1. Download and prepare
 
@@ -58,7 +58,7 @@ Save and close Notepad. Keep `AI_PROVIDER=auto` and cloud API keys empty. Start 
 Back up the `data` folder to keep your work. Do not upload `data` or `.env` to GitHub. Further technical details: `docs/MODELS.md`.
 
 ---
-# Stud’n Play 5.1 — Advanced Intelligence Edition
+# More details
 
 **Existing installation:** read `UPDATE_README.txt` first. This release preserves your local `.env`, `data/`, `.venv`, accounts, XP, leaderboards, Hamza administrator permissions, LAN/HTTPS access, and dark UI identity. See [CHANGELOG.md](CHANGELOG.md), [BACKEND_AUDIT_REPORT.md](BACKEND_AUDIT_REPORT.md), [AI_BENCHMARK_REPORT.md](AI_BENCHMARK_REPORT.md), [CONVERSATION_QUALITY_REPORT.md](CONVERSATION_QUALITY_REPORT.md), and [TEST_REPORT.md](TEST_REPORT.md).
 
@@ -90,12 +90,12 @@ Edit your local `.env` (never share or commit it) and restart the server:
   GEMINI_API_KEY=your_private_google_ai_studio_key
   GEMINI_MODEL=auto
   ```
-  `GEMINI_MODEL=auto` automatically prioritizes the fastest verified models (`gemini-3-flash-preview` → `gemini-flash-lite-latest` → `gemini-3.1-flash-lite` → `gemini-3.5-flash-lite` → `gemma-4-26b-a4b-it`) with per-model circuit breakers and failover. Note: Google AI Pro subscriptions do not automatically grant free Gemini API quota; API usage follows your Google AI Studio key limits.
+  `GEMINI_MODEL=auto` automatically prioritizes the fastest verified models (`gemini-3-flash-preview` -> `gemini-flash-lite-latest` -> `gemini-3.1-flash-lite` -> `gemini-3.5-flash-lite` -> `gemma-4-26b-a4b-it`) with per-model circuit breakers and failover. Note: Google AI Pro subscriptions do not automatically grant free Gemini API quota; API usage follows your Google AI Studio key limits.
 - **100% offline mode (zero cloud calls):**
   ```env
   AI_PROVIDER=demo
   ```
-  Runs the upgraded 5.1 stateful offline conversational engine with typo tolerance, scenario memory, English coaching (UK & US), and zero external requests.
+  Runs the stateful offline conversational engine with typo tolerance, scenario memory, English coaching (UK & US), and zero external requests.
 - **Optional OpenAI-compatible backup (e.g., Groq or OpenRouter):**
   Set `OPENAI_COMPAT_API_KEY`, `OPENAI_COMPAT_BASE_URL`, and `OPENAI_COMPAT_MODEL` in `.env`.
 - **Optional local Ollama LLM:**
