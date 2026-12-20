@@ -22,13 +22,24 @@ Stop the app first. These downloads need internet and free disk space. Whisper, 
 
 **Speech and semantic models.** Double-click `INSTALL_OPTIONAL_AI_WINDOWS.bat` in the app folder. Wait for "Installation finished". This installs the libraries and downloads Whisper, MiniLM and Kokoro.
 
-Or run the installer as a command: in the extracted folder, click the File Explorer address bar, type `cmd`, and press Enter. In the black window, paste this and press Enter:
+### If the batch file does not work or is blocked
+
+These steps install the same speech and semantic models without running the batch file. If Windows Security reports a threat, stop and ask your IT support to check the warning.
+
+**1. Open Command Prompt.** Stop the app. Open the extracted app folder in File Explorer. Click its address bar, type `cmd`, and press Enter.
+
+**2. Install and prepare the models.** In Command Prompt, paste each line below in order, pressing Enter and waiting for it to finish before the next one. If any command reports an error, stop and do not continue. The first line creates a Python 3.11 environment only if one is missing. The second checks that it uses Python 3.11 or 3.12; if it fails, stop and ask for help rather than changing the existing environment.
 
 ```cmd
-INSTALL_OPTIONAL_AI_WINDOWS.bat
+if not exist ".venv\Scripts\python.exe" py -3.11 -m venv .venv
+".venv\Scripts\python.exe" -c "import sys; assert (3,10) < sys.version_info[:2] < (3,13)"
+".venv\Scripts\python.exe" -m pip install -r server\requirements-ai-optional.txt
+".venv\Scripts\python.exe" server\prepare_models.py
 ```
 
-**Conversation model.** Install Ollama from https://ollama.com/download and keep it running. Open Command Prompt, paste the command below, and press Enter. Wait for the download to finish:
+### Finish AI setup (both methods)
+
+"**Conversation model.** Install Ollama from https://ollama.com/download and keep it running. Open Command Prompt, paste the command below, and press Enter. Wait for the download to finish:
 
 ```cmd
 ollama pull qwen3:1.7b
